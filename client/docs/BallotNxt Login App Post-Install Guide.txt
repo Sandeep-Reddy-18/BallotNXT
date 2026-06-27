@@ -1,0 +1,6 @@
+1. run as admin to register uri scheme.
+2. regedit lo Computer\HKEY_CLASSES_ROOT\ballotnxt\shell\open\command 
+	lo Default key ki value should be: "path to exe" "%1"
+	Eg: "C:\Program Files\BallotNXT Login\BallotNXT Login.exe" "%1"
+3. Copy files from dir: C:\Program Files\BallotNXT Login\app
+	to dir: C:\Program Files\BallotNXT Login\runtime\bin

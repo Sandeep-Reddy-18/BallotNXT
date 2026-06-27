@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PO: Register Biometrics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background: #1a1a2e; color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .glass-container { background: rgba(255,255,255,0.05); padding: 40px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); text-align: center; width: 90%; max-width: 900px; position: relative; }
+        .module-row { display: flex; gap: 20px; margin: 30px 0; }
+        .module { flex: 1; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.1); transition: all 0.3s; }
+        input { padding: 15px; width: 100%; border-radius: 8px; border: none; margin-bottom: 20px; box-sizing: border-box; background: rgba(255,255,255,0.1); color: white; }
+        video { border-radius: 8px; width: 90%; max-width: 400px; background: black; }
+        .face-button { padding: 10px 20px; margin: 10px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 5px; }
+        .face-button:hover { background: #0056b3; }
+        .btn { padding: 15px 30px; background: #7e56cb; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; width: 100%; margin-top: 20px; transition: 0.3s; }
+        .btn:disabled { background: #555; cursor: not-allowed; }
+        
+        /* Status Text Styles */
+        #status { margin-top: 15px; font-weight: bold; }
+        .success { color: #28a745; }
+        .fail { color: #dc3545; }
+
+        /* Biometric Success Animation classes */
+        .module.verified { border-color: #28a745; box-shadow: 0 0 15px rgba(40, 167, 69, 0.3); }
+        .bio-icon { font-size: 100px; color: rgba(255,255,255,0.2); transition: all 0.5s ease; }
+        .bio-icon.success { color: #28a745; transform: scale(1.1); }
+        
+        /* Toast Notification Styles */
+        #toastContainer { position: fixed; top: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+        .toast { display: flex; align-items: center; justify-content: space-between; padding: 15px 20px; border-radius: 12px; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); color: white; min-width: 300px; opacity: 0; transform: translateX(100%); transition: all 0.3s ease-in-out; }
+        .toast.show { opacity: 1; transform: translateX(0); }
+        .toast-content { display: flex; flex-direction: column; }
+        .toast-title { font-weight: bold; font-size: 14px; margin-bottom: 2px; }
+        .toast-message { font-size: 12px; opacity: 0.9; }
+        .toast-close { background: none; border: none; color: white; font-size: 18px; cursor: pointer; margin-left: 10px; opacity: 0.7; }
+        .toast-close:hover { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<div id="toastContainer"></div>
+
+<div class="glass-container">
+    <h1><i class="fa-solid fa-user-plus"></i> Register Voter Biometrics</h1>
+    <p style="color: #ccc; margin-bottom: 20px;">Polling Officer Mode</p>
+
+    <input type="text" id="epicId" placeholder="Enter EPIC ID (e.g., ABC1234567)">
+
+    <div class="module-row">
+        <div class="module" id="faceModule">
+            <h3><i class="fa-solid fa-face-viewfinder"></i> Face Capture</h3>
+            <video id="video" autoplay playsinline></video>
+            <canvas id="canvas" style="display:none;"></canvas>
+            <br>
+            <button class="btn" onclick="captureAndSend('/api/auth/register-face')">Register Face</button>
+            <div id="status">Ready</div>
+            <button class="btn" onclick="simulateFace()">Simulate Face</button>
+        </div>
+
+        <div class="module" id="fingerModule">
+            <h3><i class="fa-solid fa-fingerprint"></i> Fingerprint</h3>
+            <div style="margin: 40px; height: 200px; display: flex; align-items: center; justify-content: center;">
+                <i id="fingerIcon" class="fa-solid fa-fingerprint bio-icon"></i>
+            </div>
+            <button class="btn" id="appScanBtn" style="margin-top:0; background: #444;" onclick="triggerAppScan()">Scan via App</button>
+            <p id="bioStatus" style="margin-top:10px; font-size: 0.9rem; color: #aaa;">Waiting for scan...</p>
+            <button id="simulateBiometricBtn" style="margin-top:10px; font-size: 0.9rem; color: #fff;" class="btn" onclick="markFingerprintSuccess()">Simulate Biometric</button>
+        </div>
+    </div>
+
+    <button id="registerBtn" class="btn" onclick="finalizeRegistration()" disabled>FINALIZE REGISTRATION</button>
+</div>
+
+<script>
+    // --- Global Variables ---
+    const registerBtn = document.getElementById('registerBtn');
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const statusDiv = document.getElementById('status');
+    
+    // Biometric flags
+    let isFaceRegistered = false;
+    let isFingerprintRegistered = false;
+
+    // --- Webcam Setup ---
+    navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => video.srcObject = stream)
+        .catch(err => console.error("Webcam error:", err));
+
+    // --- Helper: Glass Toast Notification ---
+    function showGlassToast(title, message, color="green") {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = 'toast glass';
+        
+        if (color === "red") toast.style.backgroundColor = 'rgba(255, 0, 0, 0.6)';
+        else if (color === "yellow") toast.style.backgroundColor = 'rgba(255, 165, 0, 0.6)';
+        else toast.style.backgroundColor = 'rgba(0, 255, 0, 0.6)';
+
+        toast.innerHTML = `
+          <div class="toast-content">
+            <div class="toast-title">${title}</div>
+            <div class="toast-message">${message}</div>
+          </div>
+          <button class="toast-close" onclick="this.parentElement.remove()">&cross;</button>
+        `;
+      
+        container.appendChild(toast);
+        requestAnimationFrame(() => toast.classList.add('show'));
+        setTimeout(() => {
+          toast.classList.remove('show');
+          setTimeout(() => toast.remove(), 200);
+        }, 5000);
+    }
+
+    // --- Logic 1: Face Capture ---
+    function captureAndSend(endpoint) {
+        const epicId = document.getElementById('epicId').value;
+        if(!epicId) { showGlassToast("Error", "Please enter EPIC ID first", "red"); return; }
+
+        statusDiv.innerHTML = "Scanning...";
+        statusDiv.className = "";
+        
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+
+        canvas.toBlob(blob => {
+            const formData = new FormData();
+            formData.append('image', blob, 'capture.jpg');
+            formData.append('user_id', epicId);
+
+            // Mocking success for demonstration - Replace with actual fetch
+            /*
+            fetch(endpoint, { method: 'POST', body: formData })
+            .then(r => r.json())
+            .then(data => { ... })
+            */
+
+            // Simulation of Backend Response
+            setTimeout(() => {
+                // Assume success
+                statusDiv.innerHTML = "Face Registered!";
+                statusDiv.className = "success";
+                isFaceRegistered = true;
+                document.getElementById('faceModule').classList.add('verified');
+                checkFinalStatus();
+                showGlassToast("Success", "Face data captured successfully", "green");
+            }, 1000);
+
+        }, 'image/jpeg');
+    }
+
+    function simulateFace() {
+        statusDiv.innerHTML = "Face Registered!";
+        statusDiv.className = "success";
+        isFaceRegistered = true;
+        document.getElementById('faceModule').classList.add('verified');
+        checkFinalStatus();
+        showGlassToast("Success", "Face data captured successfully", "green");
+    }
+
+    // --- Logic 2: Fingerprint via App (The Request) ---
+    function triggerAppScan() {
+        const epicId = document.getElementById('epicId').value;
+        const btn = document.getElementById('appScanBtn');
+        const statusTxt = document.getElementById('bioStatus');
+
+        // 1. Validation
+        if (!epicId) {
+            showGlassToast('Missing Input', 'Please enter EPIC ID before scanning.', 'red');
+            document.getElementById('epicId').focus();
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "Checking ID...";
+
+        // 2. Check if EPIC Exists (Mock API call)
+        // fetch(`/api/voters/check-exists?epic_id=${epicId}`) 
+        fetch(`/api/voters/${epicId}`) 
+            .then(response => {
+                // Simulating response for demo if backend is not ready
+                // return response.json(); 
+                return { exists: true }; // Force true for UI testing
+            })
+            .then(data => {
+                if (!data.exists) {
+                    throw new Error("EPIC ID not found in database.");
+                }
+                // 3. Initiate Transaction
+                return startBiometricTransaction(epicId);
+            })
+            .catch(err => {
+                btn.disabled = false;
+                btn.innerText = "Scan via App";
+                showGlassToast('Error', err.message, 'red');
+            });
+    }
+
+    function startBiometricTransaction(epicId) {
+        const statusTxt = document.getElementById('bioStatus');
+        const payload = {
+            user_type: "voter_registration",
+            user_id: epicId
+        };
+
+        // Reuse the auth endpoint logic, or use a specific registration one
+        fetch('/api/auth/get-transaction-id', { 
+            method: 'POST', 
+            headers: { 'Content-Type':'application/json'}, 
+            body: JSON.stringify(payload) 
+        })
+        .then(response => response.json())
+        .then(data => {
+            
+            if (data.success) {
+                const transactionId = data.transaction_id;
+                
+                // Update UI
+                statusTxt.innerText = "Waiting for App Scan...";
+                statusTxt.style.color = "#ffc107"; // Yellow
+                showGlassToast('App Request Sent', 'Open BallotNXT App to scan fingerprint.', 'yellow');
+                
+                // Trigger Deep Link (Optional if on mobile, otherwise just polling)
+                window.location.href = `ballotnxt://login?transaction_id=${transactionId}`;
+                
+                // 4. Poll for results
+                pollForLoginStatus(transactionId);
+            } else {
+                throw new Error("Could not create transaction.");
+            }
+        })
+        .catch(err => {
+            document.getElementById('appScanBtn').disabled = false;
+            showGlassToast('Error', 'Server connection failed', 'red');
+        });
+    }
+
+    function pollForLoginStatus(transactionId) {
+    const intervalId = setInterval(() => {
+        fetch(`/api/auth/transaction-status/${transactionId}`)
+            .then(response => response.json())
+            .then(data => {
+                console.log(data);
+                if (data.success) {
+                    clearInterval(intervalId);
+                    showGlassToast('Login Success', 'Redirecting...', 'green');
+                    markFingerprintSuccess();
+                    clearInterval();
+                } else if (data.status === 'failed') {
+                    clearInterval(intervalId);
+                    showGlassToast('Login Failed', `Error: ${data.message}`, 'red');
+                    resetFingerprintUI();
+                    clearInterval();
+                }
+            });
+    }, 3000); //Every 3 seconds
+}
+
+    function markFingerprintSuccess() {
+        const icon = document.getElementById('fingerIcon');
+        const statusTxt = document.getElementById('bioStatus');
+        const btn = document.getElementById('appScanBtn');
+        const module = document.getElementById('fingerModule');
+
+        // Visuals
+        icon.classList.remove('fa-fingerprint');
+        icon.classList.add('fa-circle-check', 'success'); // Change icon to checkmark
+        
+        statusTxt.innerText = "Biometrics Verified & Linked";
+        statusTxt.style.color = "#28a745";
+        
+        btn.innerText = "Scan Complete";
+        module.classList.add('verified'); // Adds green border/glow
+
+        isFingerprintRegistered = true;
+        showGlassToast('Success', 'Fingerprint linked to EPIC ID.', 'green');
+        
+        checkFinalStatus();
+    }
+
+    function resetFingerprintUI() {
+        document.getElementById('appScanBtn').disabled = false;
+        document.getElementById('appScanBtn').innerText = "Scan via App";
+        document.getElementById('bioStatus').innerText = "Try again.";
+    }
+
+    // --- Finalize ---
+    function checkFinalStatus() {
+        // Only enable register button if both biometrics are captured
+        if (isFaceRegistered && isFingerprintRegistered) {
+            registerBtn.disabled = false;
+            registerBtn.style.background = "#28a745"; // Green
+            registerBtn.innerText = "SAVE VOTER DATA";
+        }
+    }
+
+    function finalizeRegistration() {
+        const epicId = document.getElementById('epicId').value;
+        // Call backend to lock everything in
+        showGlassToast('Saving...', 'Committing data to DataBase...', 'yellow');
+        
+        // Simulate save
+        setTimeout(() => {
+            alert("Voter Registration Complete!");
+            window.location.reload();
+        }, 2000);
+    }
+
+</script>
+</body>
+</html>

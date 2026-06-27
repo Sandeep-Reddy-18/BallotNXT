@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login Page</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}" />
+  <!-- <link rel="stylesheet" href="login.css"/> -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="toastContainer" class="toast-container bottom-right"></div>
+  <div class="container">
+    <!-- Left Panel -->
+    <div class="left-panel">
+      <div class="quote-box">
+        <p class="quote-label">BallotNXT</p>
+        <div class="wrapper">
+            <h1 class="main-quote">Secure,<br>Swift,<br>Smart.</h1>
+            <p class="sub-quote">Empowering elections through technology,<br>one fingerprint at a time.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="right-panel">
+      <div class="form-box">
+        <div class="logo"><img src="{{ url_for('static', filename='images/logo-black.png') }}"></div>
+        <!-- <div class="logo"><img src="./images/logo-black.png.jpeg"> -->
+          <img src="{{ url_for('static', filename='images/info.svg') }}" alt="_info" class="info-icon" id="info-icon">
+          <!-- <img src="./images/info.svg" alt="_info" class="info-icon" id="info-icon"> -->
+        </div>
+        <!-- <div class="logo"><img src="./assets/logo-removebg.png"></div> -->
+        <h2 class="welcome-text">Welcome Back</h2>
+        <p class="instruction" style="text-align: center;">Enter your email and password to access your account</p>
+        <div class="role-toggle">
+            <span class="toggle-label">Log In as</span>
+            <div class="toggle-buttons">
+              <button class="toggle-btn" id="official-btn">Employee</button>
+              <button class="toggle-btn active" id="voter-btn">Voter</button>
+            </div>
+        </div>          
+        <form>
+          <label for="text" id="textlabel">EPIC ID*</label>
+          <input type="text" id="text" placeholder="Enter your EPIC ID" required/>
+
+          <label for="password" id="password-label">Password*</label>
+          <div class="password-wrapper" id="password-field">
+            <input type="password" id="password" placeholder="Enter your password" required/>
+          </div>
+            <!-- <p id="statusMessage">DEMO</p> -->
+          <!-- <div class="options">
+            <label><input type="checkbox" /> Remember me</label>
+            <a href="#" class="forgot-link">Forgot Password</a>
+          </div> -->
+
+          <!-- <button type='submit' class="btn btn-primary" onclick="startLogin()">Sign In</button> -->
+           <button type='submit' class="btn btn-primary">Sign In</button>
+           <button type="button" id="simulate-btn" class="btn btn-secondary">Simulate Login (Demo)</button>  
+          <p id="statusMessage" style="display: none;"></p>
+
+        </form>
+      </div>
+    </div>
+  </div>
+  <div id="infoModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn">&times;</span>
+      <h3>Demo Instructions</h3>
+      <div class="modal-body">
+        <p><strong>Employee Login:</strong> Use ID: ADMIN1/ ADMIN2/ PO1/ BLO1</p>
+        <p><strong>Voter Login:</strong> Use ID: EPIC111111 / Pass: password</p>
+      </div>
+    </div>
+  </div>
+
+</body>
+  <script src="{{ url_for('static', filename='js/login.js') }}"></script>
+  <!-- <script src="login.js"></script> -->
+  
+  
+</body>
+</html>

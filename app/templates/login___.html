@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login_new.css') }}">
+</head>
+<body>
+    <div class="login-container">
+        <p id="statusMessage"></p>
+        <h1>Login</h1>
+        <select id="userType">
+            <option value="Admin">Admin</option>
+            <option value="Officer 1">Officer 1</option>
+            <option value="Officer 2">Officer 2</option>
+            <option value="Voter">Voter</option>
+        </select>
+
+        <p>Enter ECI ID:</p>
+        <input type="text" id="biometricInput">
+        <button id="loginButton">Login</button>
+        
+        <br>
+        <hr>
+        <br>
+        
+        <p>Enter EPIC ID:</p>
+        <input type="text" id="epicIdInput" placeholder="Enter ECI ID:">
+        <p>Enter Password:</p>
+        <input type="text" id="passwordInput" placeholder="Enter ECI ID:">
+        <button id="loginButtonVoter">Login</button>
+    </div>
+    <script src="{{ url_for('static', filename='js/login.js') }}"></script>
+</body>
+</html>

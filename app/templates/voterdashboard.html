@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voter Dashboard - BallotNXT</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css?family=Poppins" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0F2027;
+            --secondary-color: #2C5364;
+            --accent-color: #00C853;
+            --glow-color: #00ff88;
+            --text-color: #ffffff;
+            --nav-height: 70px;
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary-color), #203A43, #2C5364);
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            color: var(--text-color);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Particle Animation Background */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            background: var(--accent-color);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) translateX(0); opacity: 0.3; }
+            50% { opacity: 0.6; }
+            100% { transform: translateY(-100vh) translateX(20px); opacity: 0; }
+        }
+
+        .Nav {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            padding: 20px 0;
+            background-color: var(--primary-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0, 200, 83, 0.2);
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 90%;
+            max-width: 800px;
+            background-color: var(--secondary-color);
+            height: 50px;
+            border-radius: 50px;
+            padding: 0 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ver {
+            color: var(--text-color);
+            font-size: 24px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .shield-container {
+            position: relative;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .shield {
+            font-size: 24px;
+            transition: all var(--transition-speed) ease;
+        }
+
+        .tick {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 20px;
+            color: var(--glow-color);
+            opacity: 0;
+            transition: all var(--transition-speed) ease;
+        }
+
+        .ver:hover .tick {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1.2);
+        }
+
+        .ver:hover .shield {
+            transform: scale(0.9);
+        }
+
+        .na {
+            position: relative;
+            display: flex;
+            gap: 30px;
+        }
+
+        .na a {
+            text-decoration: none;
+            color: white;
+            font-size: 16px;
+            z-index: 1;
+            display: inline-block;
+            padding: 8px 16px;
+            position: relative;
+            transition: all var(--transition-speed) ease;
+        }
+
+        .na a:hover {
+            color: var(--glow-color);
+            text-shadow: 0 0 10px var(--glow-color);
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 3px;
+            background: var(--glow-color);
+            transition: all var(--transition-speed) ease;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+        .nav-item:hover::before {
+            width: 80%;
+        }
+
+        .nav-item::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(0, 255, 136, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.5s ease;
+        }
+
+        .nav-item:hover::after {
+            width: 100px;
+            height: 100px;
+        }
+
+        .hamburger {
+            display: none;
+            font-size: 24px;
+            color: var(--text-color);
+            cursor: pointer;
+            z-index: 2;
+            transition: all var(--transition-speed) ease;
+        }
+
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 40px;
+        }
+
+        .sidebar {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+            animation: slideIn 0.6s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(0, 200, 83, 0.1) 0%, transparent 70%);
+            opacity: 0.5;
+        }
+
+        .sidebar h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: var(--glow-color);
+            text-shadow: 0 0 10px var(--glow-color);
+        }
+
+        .profile-card {
+            text-align: center;
+            margin-bottom: 30px;
+            transition: transform var(--transition-speed) ease;
+        }
+
+        .profile-card:hover {
+            transform: scale(1.05);
+        }
+
+        .profile-card img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 2px solid var(--glow-color);
+            margin-bottom: 15px;
+            object-fit: cover;
+            box-shadow: 0 0 15px var(--glow-color);
+        }
+
+        .profile-card h3 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .profile-card p {
+            font-size: 14px;
+            color: #b0f5cd;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin: 15px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-menu a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 16px;
+            display: block;
+            padding: 10px;
+            transition: all var(--transition-speed) ease;
+            position: relative;
+        }
+
+        .sidebar-menu a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--glow-color);
+            transition: width var(--transition-speed) ease;
+        }
+
+        .sidebar-menu a:hover::after {
+            width: 100%;
+        }
+
+        .sidebar-menu a:hover {
+            color: var(--glow-color);
+            transform: translateX(10px);
+            text-shadow: 0 0 5px var(--glow-color);
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+            animation: fadeInUp 0.6s ease-out;
+            position: relative;
+            overflow: hidden;
+            transition: transform var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(0, 200, 83, 0.4);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(0, 200, 83, 0.1) 0%, transparent 70%);
+            opacity: 0.5;
+        }
+
+        .card h2 {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: var(--glow-color);
+            text-shadow: 0 0 10px var(--glow-color);
+        }
+
+        .voting-status, .alerts, .election-history, .voter-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .status-item, .alert-item, .history-item, .stats-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            transition: transform var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+            position: relative;
+        }
+
+        .status-item:hover, .alert-item:hover, .history-item:hover, .stats-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 200, 83, 0.3);
+        }
+
+        .status-item p, .alert-item p, .history-item p, .stats-item p {
+            font-size: 14px;
+            color: #c4fce7;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--glow-color);
+            width: 75%;
+            transition: width var(--transition-speed) ease;
+            box-shadow: 0 0 10px var(--glow-color);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .nav {
+                justify-content: space-between;
+                padding: 0 15px;
+            }
+
+            .ver {
+                font-size: 20px;
+            }
+
+            .shield {
+                font-size: 20px;
+            }
+
+            .tick {
+                font-size: 16px;
+            }
+
+            .na {
+                display: block;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 250px;
+                height: 100%;
+                background: var(--secondary-color);
+                transform: translateX(-100%);
+                transition: transform var(--transition-speed) ease;
+                padding: 70px 20px 20px;
+                box-shadow: 4px 0 10px rgba(0, 200, 83, 0.2);
+                z-index: 99;
+            }
+
+            .na.active {
+                transform: translateX(0);
+            }
+
+            .nav-item {
+                margin: 10px 0;
+            }
+
+            .nav-item::before {
+                display: none;
+            }
+
+            .nav-item::after {
+                display: none;
+            }
+
+            .na a {
+                font-size: 14px;
+                padding: 10px;
+                display: block;
+                text-align: left;
+            }
+
+            .hamburger {
+                display: block;
+            }
+
+            .sidebar {
+                padding: 15px;
+            }
+
+            .sidebar h2 {
+                font-size: 20px;
+            }
+
+            .profile-card img {
+                width: 100px;
+                height: 100px;
+            }
+
+            .profile-card h3 {
+                font-size: 18px;
+            }
+
+            .profile-card p {
+                font-size: 12px;
+            }
+
+            .sidebar-menu a {
+                font-size: 14px;
+                padding: 8px;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            .card h2 {
+                font-size: 18px;
+            }
+
+            .status-item p, .alert-item p, .history-item p, .stats-item p {
+                font-size: 12px;
+            }
+
+            .progress-bar {
+                height: 8px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .Nav {
+                padding: 10px 0;
+            }
+
+            .nav {
+                height: 45px;
+                border-radius: 25px;
+            }
+
+            .ver {
+                font-size: 18px;
+            }
+
+            .shield {
+                font-size: 18px;
+            }
+
+            .tick {
+                font-size: 14px;
+            }
+
+            .na {
+                width: 200px;
+                padding: 60px 15px 15px;
+            }
+
+            .na a {
+                font-size: 12px;
+                padding: 8px;
+            }
+
+            .dashboard-container {
+                margin: 20px auto;
+                padding: 10px;
+            }
+
+            .sidebar {
+                padding: 10px;
+            }
+
+            .sidebar h2 {
+                font-size: 18px;
+            }
+
+            .profile-card img {
+                width: 80px;
+                height: 80px;
+            }
+
+            .profile-card h3 {
+                font-size: 16px;
+            }
+
+            .profile-card p {
+                font-size: 10px;
+            }
+
+            .sidebar-menu a {
+                font-size: 12px;
+                padding: 6px;
+            }
+
+            .card {
+                padding: 10px;
+            }
+
+            .card h2 {
+                font-size: 16px;
+            }
+
+            .status-item p, .alert-item p, .history-item p, .stats-item p {
+                font-size: 10px;
+            }
+
+            .progress-bar {
+                height: 6px;
+            }
+
+            .particle {
+                width: 3px !important;
+                height: 3px !important;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 992px) {
+            .dashboard-container {
+                grid-template-columns: 1fr 1.5fr;
+                gap: 30px;
+            }
+
+            .ver {
+                font-size: 22px;
+            }
+
+            .shield {
+                font-size: 22px;
+            }
+
+            .tick {
+                font-size: 18px;
+            }
+
+            .na a {
+                font-size: 14px;
+                padding: 6px 12px;
+            }
+
+            .sidebar h2 {
+                font-size: 22px;
+            }
+
+            .profile-card img {
+                width: 110px;
+                height: 110px;
+            }
+
+            .profile-card h3 {
+                font-size: 18px;
+            }
+
+            .profile-card p {
+                font-size: 13px;
+            }
+
+            .sidebar-menu a {
+                font-size: 15px;
+            }
+
+            .card h2 {
+                font-size: 20px;
+            }
+
+            .status-item p, .alert-item p, .history-item p, .stats-item p {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    <div class="Nav">
+        <div class="nav">
+            <div class="ver">
+                <div class="shield-container">
+                    <i class="fa-solid fa-shield-halved shield"></i>
+                    <i class="fa-solid fa-check tick"></i>
+                </div>
+                BallotNXT
+            </div>
+            <i class="fa-solid fa-bars hamburger"></i>
+            <nav class="na">
+                <div class="nav-item">
+                    <a href="#"><i class="fa-solid fa-house"></i>&nbsp;&nbsp;Home</a>
+                </div>
+                <!-- <div class="nav-item">
+                    <a href="#"><i class="fa-solid fa-user"></i>&nbsp;&nbsp;Profile</a>
+                </div>
+                <div class="nav-item">
+                    <a href="#"><i class="fa-solid fa-magnifying-glass"></i>&nbsp;&nbsp;Scan</a>
+                </div> -->
+                <div class="nav-item">
+                    <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i>&nbsp;&nbsp;Logout</a>
+                </div>
+            </nav>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        <div class="sidebar">
+            <div class="profile-card">
+                <img src="https://pathwayactivities.co.uk/wp-content/uploads/2016/04/Profile_avatar_placeholder_large-circle.png" alt="Voter Profile">
+                <h3>{{ voter.name }}</h3>
+                <p>EPIC ID: {{ voter.epic_id }}</p>
+                <p>Address: {{ voter.address }}</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#">View Alerts</a></li>
+                <li><a href="#">Election History</a></li>
+                <li><a href="#">Voter Education</a></li>
+                <li><a href="#">Contact Support</a></li>
+            </ul>
+        </div>
+
+        <div class="main-content">
+            <div class="card voting-status">
+                <h2>Voting Status</h2>
+                <div class="status-item">
+                    <p><strong>Current Election:</strong> General Election 2025</p>
+                    
+                    <p><strong>Status:</strong> 
+                        {% if voter.has_voted %}
+                            <span style="color: #00ff88; font-weight: bold;">Voted <i class="fa-solid fa-check-circle"></i></span>
+                        {% else %}
+                            <span style="color: #ffab00; font-weight: bold;">Not Voted <i class="fa-solid fa-clock"></i></span>
+                        {% endif %}
+                    </p>
+                    
+                    <p><strong>Polling Date:</strong> August 15, 2025</p>
+                </div>
+            </div>
+
+            <div class="card voter-stats">
+                <h2>Voter Statistics</h2>
+                <div class="stats-item">
+                    <p><strong>Participation Rate:</strong> 
+                        {% if voter.has_voted %} 100% {% else %} 90% {% endif %}
+                    </p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {% if voter.has_voted %}100%{% else %}90%{% endif %};"></div>
+                    </div>
+                    <p><strong>Active Elections:</strong> 1 ongoing</p>
+                    <p><strong>Registration Status:</strong> 
+                        {% if voter.is_registered %} 
+                            Registered 
+                        {% else %} 
+                            Pending 
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <div class="card alerts">
+                <h2>Recent Alerts</h2>
+                <div class="alert-item">
+                    <p><strong>System:</strong> Welcome to BallotNXT, {{ voter.name }}!</p>
+                    <p><strong>Date:</strong> Today</p>
+                </div>
+                {% if voter.is_verified %}
+                <div class="alert-item">
+                    <p><strong>Alert:</strong> Biometric verification successful.</p>
+                    <p><strong>Status:</strong> Verified</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="card election-history">
+                <h2>Election History</h2>
+                <div class="history-item">
+                    <p><strong>Election:</strong> General Election 2025</p>
+                    <p><strong>Status:</strong> 
+                        {% if voter.has_voted %} Voted {% else %} Pending {% endif %}
+                    </p>
+                </div>
+                <div class="history-item">
+                    <p><strong>Election:</strong> Local Election 2019</p>
+                    <p><strong>Date:</strong> March 10, 2019</p>
+                    <p><strong>Status:</strong> Voted</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Hamburger Menu Toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            const hamburger = document.querySelector('.hamburger');
+            const navMenu = document.querySelector('.na');
+
+            hamburger.addEventListener('click', () => {
+                navMenu.classList.toggle('active');
+                hamburger.classList.toggle('fa-bars');
+                hamburger.classList.toggle('fa-times');
+            });
+
+            // Close menu when clicking a link
+            document.querySelectorAll('.na a').forEach(link => {
+                link.addEventListener('click', () => {
+                    navMenu.classList.remove('active');
+                    hamburger.classList.add('fa-bars');
+                    hamburger.classList.remove('fa-times');
+                });
+            });
+
+            // Particle Animation
+            const particlesContainer = document.getElementById('particles');
+            const isMobile = window.innerWidth <= 576;
+            const particleCount = isMobile ? 20 : 50; // Reduce particles on mobile
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                particle.style.width = `${Math.random() * 5 + 2}px`;
+                particle.style.height = particle.style.width;
+                particle.style.left = `${Math.random() * 100}vw`;
+                particle.style.top = `${Math.random() * 100}vh`;
+                particle.style.animationDelay = `${Math.random() * 10}s`;
+                particlesContainer.appendChild(particle);
+            }
+        });
+    </script>
+</body>
+</html>

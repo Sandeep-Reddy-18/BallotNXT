@@ -1,0 +1,1 @@
+Install Java 19 Adoptium Eclipse

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Logged Out</title>
+    <!-- <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}"> -->
+</head>
+<body>
+    <div class="container">
+        <div class="right-panel">
+            <div class="form-box">
+                <h2>Logout Successful</h2>
+                <p>You have been securely logged out.</p>
+                
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            window.location.href='/login'
+        })
+    </script>
+</body>
+</html>

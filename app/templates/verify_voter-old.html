@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voter Verification</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #7e56cb;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+            --text-color: #f0f0f0;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: #ffffff33;
+            --hover-glow: 0 0 25px #7e56cb99;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-color);
+            background: url(../static/images/verify_bg.jpg) center/cover no-repeat;
+        }
+        ::-webkit-scrollbar{
+            display: none;
+        }
+
+        #particles-js {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+
+        .glass-container {
+            width: 90%;
+            max-width: 1000px;
+            padding: 40px;
+            background: var(--glass-bg);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            text-align: center;
+            animation: fadeIn 1s ease-out;
+            z-index: 1;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .epic-input-container {
+            margin-bottom: 30px;
+        }
+
+        #textfield {
+            width: 100%;
+            max-width: 400px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-color);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        #textfield::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        #textfield:focus {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--primary-color);
+            box-shadow: var(--hover-glow);
+        }
+
+        .verification-modules {
+            display: flex;
+            justify-content: space-around;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .module {
+            flex: 1;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+        }
+        
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 320px;
+            height: 240px;
+            margin: 0 auto 15px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid var(--glass-border);
+            background-color: #000;
+        }
+
+        /* #video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        } */
+
+        video { border-radius: 8px; width: 100%; max-width: 400px; background: black; }
+
+        .scanner-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+            box-shadow: 0 0 15px var(--primary-color);
+            animation: scan 4s linear infinite;
+            display: none;
+        }
+
+        .scanner-line.active {
+            display: block;
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(237px); }
+            100% { transform: translateY(0); }
+        }
+        
+        .fingerprint-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 240px;
+            margin-bottom: 15px;
+        }
+
+        .fingerprint-icon {
+            font-size: 120px;
+            color: rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+        }
+        
+        .fingerprint-icon.scanning {
+            color: #7e56cb;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); text-shadow: 0 0 5px var(--primary-color); }
+            50% { transform: scale(1.1); text-shadow: 0 0 25px var(--primary-color); }
+            100% { transform: scale(1); text-shadow: 0 0 5px var(--primary-color); }
+        }
+
+        .status-message {
+            min-height: 24px;
+            margin-top: 10px;
+            font-weight: 300;
+            transition: color 0.3s ease;
+        }
+
+        .status-message.success {
+            color: var(--success-color);
+            font-weight: 600;
+        }
+
+        .status-message.error {
+            color: var(--error-color);
+            font-weight: 600;
+        }
+
+        .face-button { padding: 10px 20px; margin: 10px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 5px; }
+        .face-button:hover { background: #0056b3; }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background-color: #7e56cb;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+            box-shadow:  5px 5px 10px #322251, -5px -5px 10px #ca8aff;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3), var(--hover-glow);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(-3px);
+        }
+
+        #verify-voter {
+            width: 100%;
+            max-width: 200px;
+            padding: 18px;
+            font-size: 1.2rem;
+            margin-top: 20px;
+            border-radius: 999px;
+        }
+        .btn:disabled {
+            background: grey;
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .toast {
+            min-width: 250px;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+            animation: slideIn 0.5s ease, fadeOut 0.5s ease 3.5s forwards;
+            font-weight: 500;
+        }
+
+        .toast.success {
+            background: rgba(40, 167, 69, 0.35);
+            border: 1px solid rgba(40, 167, 69, 0.5);
+        }
+
+        .toast.error {
+            background: rgba(220, 53, 69, 0.35);
+            border: 1px solid rgba(220, 53, 69, 0.5);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; transform: scale(0.9); }
+        }
+
+
+        @media (max-width: 768px) {
+            .verification-modules {
+                flex-direction: column;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="particles-js"></div>
+    <div id="toast-container"></div>
+
+    <div class="glass-container">
+        <h1>Voter Verification</h1>
+        
+        <div class="epic-input-container">
+            <input type="text" id="textfield" placeholder="Enter EPIC ID">
+        </div>
+
+        <div class="verification-modules">
+            <div class="module">
+                <h3>Face Verification</h3>
+                <video id="video" autoplay playsinline></video>
+                <canvas id="canvas" style="display:none;"></canvas>
+                <br>
+                <!-- <input type="text" id="userIdInput" placeholder="User Name (for Register)"> -->
+                <!-- <br> -->
+                <!-- <button class="face-button" onclick="captureAndSend('/api/auth/register-face')">Register</button> -->
+            <!-- <button class="face-button" onclick="captureAndSend('/api/auth/verify-face')">Verify Face</button> -->
+                <div id="status">Ready</div>
+            </div>
+            <div class="module">
+                <h3>Fingerprint Scan</h3>
+                <div class="fingerprint-container">
+                    <i id="fingerprintIcon" class="fa-solid fa-fingerprint fingerprint-icon"></i>
+                </div>
+                <p id="biostatusMessage" class="status-message">Awaiting verification...</p>
+            </div>
+        </div>
+
+        <button id="verify-voter" class="btn" onclick="verify()">Submit Data</button>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script>
+        
+        // --- Background Particles ---
+        particlesJS("particles-js", {
+            "particles": {
+                "number": { "value": 100, "density": { "enable": true, "value_area": 800 } },
+                "color": { "value": "#ffffff" },
+                "shape": { "type": "circle", "stroke": { "width": 0, "color": "#000000" }, "polygon": { "nb_sides": 5 } },
+                "opacity": { "value": 0.5, "random": false, "anim": { "enable": false, "speed": 1, "opacity_min": 0.1, "sync": false } },
+                "size": { "value": 3, "random": true, "anim": { "enable": false, "speed": 40, "size_min": 0.1, "sync": false } },
+                "line_linked": { "enable": true, "distance": 150, "color": "#ffffff", "opacity": 0.4, "width": 2 },
+                "move": { "enable": true, "speed": 2, "direction": "none", "random": false, "straight": false, "out_mode": "out", "bounce": false, "attract": { "enable": false, "rotateX": 600, "rotateY": 1200 } }
+            },
+            "interactivity": {
+                "detect_on": "canvas",
+                "events": { "onhover": { "enable": true, "mode": "grab" }, "onclick": { "enable": true, "mode": "push" }, "resize": true },
+                "modes": { "grab": { "distance": 140, "line_linked": { "opacity": 1 } }, "bubble": { "distance": 400, "size": 40, "duration": 2, "opacity": 8, "speed": 3 }, "repulse": { "distance": 200, "duration": 0.4 }, "push": { "particles_nb": 4 }, "remove": { "particles_nb": 2 } }
+            },
+            "retina_detect": true
+        });
+
+        // --- Verification Logic ---
+        // const video = document.getElementById('video');
+        const scannerLine = document.getElementById('scannerLine');
+        const facestatusMessage = document.getElementById('facestatusMessage');
+
+        const fingerprintIcon = document.getElementById('fingerprintIcon');
+        // const biostatusMessage = document.getElementById('biostatusMessage');
+
+        const finalVerifyBtn = document.getElementById('verify-voter');
+        const toastContainer = document.getElementById('toast-container');
+
+        const textField = document.getElementById('textfield');
+        const biostatusMessage = document.getElementById('biostatusMessage');
+        const bioButton = document.getElementById('bioButton');
+
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const statusDiv = document.getElementById('status');
+
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => video.srcObject = stream)
+            .catch(err => console.error("Webcam error:", err));
+
+        let bio=0;
+        let face=0;
+
+        function captureAndSend(endpoint) {
+            statusDiv.innerHTML = "Scanning...";
+            statusDiv.className = "";
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+
+            canvas.toBlob(blob => {
+                const formData = new FormData();
+                formData.append('image', blob, 'capture.jpg');
+                
+                if (endpoint === '/api/auth/register-face') {
+                    const uid = document.getElementById('textfield').value;
+                    if(!uid) { statusDiv.innerHTML = "Enter Epic ID!"; statusDiv.className = "fail"; return; }
+                }
+                
+                formData.append('user_id', uid);
+                fetch(endpoint, { method: 'POST', body: formData })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status === 'success' && data.match) {
+                        // VERIFY SUCCESS
+                        
+                        face=1;
+                        statusDiv.innerHTML = `Welcome, ${data.user_id}!`;
+                        // (${data.confidence}%)
+                        statusDiv.className = "success";
+                    } else if (data.status === 'success') {
+                        // REGISTER SUCCESS 
+                        statusDiv.innerHTML = data.message;
+                        statusDiv.className = "success";
+                    } else {
+                        face=0;
+                        // statusDiv.innerHTML = data.message || "No match found";
+                        statusDiv.innerHTML = "No match found";
+                        statusDiv.className = "fail";
+                    }
+                }).catch((e) => { console.log(e); statusDiv.innerHTML = "Server Error"; statusDiv.className = "fail"; });
+            }, 'image/jpeg');
+        }
+
+        // async function setupCamera() {
+        //     try {
+        //         const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        //         video.srcObject = stream;
+        //     } catch (err) {
+        //         console.error("Error accessing camera: ", err);
+        //         facestatusMessage.textContent = "Camera access denied!";
+        //         facestatusMessage.className = 'status-message error';
+        //     }
+        // }
+        
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 4000);
+        }
+
+        
+
+        function verify() {
+            const userId = textField.value;
+            if (!userId) {
+                alert("Please enter an ID.");
+                return;
+            }
+            
+            // statusEl.textContent = "Capturing and verifying...";
+
+            
+            captureAndSend('/api/auth/verify-face');
+
+            if(!face){
+                alert("Must verify face data!");
+                return
+            }
+            if(!bio){
+                alert("Must verify biometric data!");
+                return
+            }
+
+            
+        }
+
+        function startOfficialLogin() {
+            const payload = {
+                user_type : "voter",
+                user_id: textField.value
+            }
+            fetch('/api/auth/get-transaction-id', { method: 'POST', headers: { 'Content-Type':'application/json'}, body:JSON.stringify(payload) })
+                .then(response => response.json())
+                .then(data => {
+                    console.log()
+                    if (data.success) {
+                        const transactionId = data.transaction_id;
+                        biostatusMessage.textContent = 'Please follow instructions in the BallotNXT app...';
+
+                        window.location.href = `ballotnxt://login?transaction_id=${transactionId}`;
+                        
+                        pollForLoginStatus(transactionId);
+                    } else {
+                        biostatusMessage.textContent = 'Error: Could not start login process.';
+                    }
+                });
+        }
+
+        function pollForLoginStatus(transactionId) {
+            const intervalId = setInterval(() => {
+                fetch(`/api/auth/transaction-status/${transactionId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            clearInterval(intervalId);
+                            biostatusMessage.textContent = 'Finger matched';
+                            showGlassToast('Finder meatched', 'green');
+                            bio=1;
+                            // biostatusMessage.className = 'success';
+                            setTimeout(() => {
+                                // redirectToDashboard(data.department);
+                            }, 3000); 
+                            // redirectToDashboard(data.department);
+                        } else if (data.status === 'failed') {
+                            clearInterval(intervalId);
+                            showGlassToast(' Failed', `Error: ${data.message}`, 'red');
+                            biostatusMessage.textContent = ` failed: ${data.message}`;
+                            // statusMessage.className = 'error';
+                        }
+                    });
+            }, 3000); //Every 3 seconds
+        }
+
+        bioButton.addEventListener('click', () => {
+            startOfficialLogin();
+        })
+
+        const veri = document.getElementById('verify-voter');
+            veri.addEventListener('click', () =>{
+                console.log(face);
+                console.log(bio);
+                if(!face || !bio) {
+                    alert('Biometrics and Face ID must match.');
+                }
+                else {
+                    const payload = {
+                        user_id:textField.value
+                    }
+                    fetch('/api/voters/vee', { method: 'POST', headers: { 'Content-Type':'application/json'}, body:JSON.stringify(payload) })
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log(data);
+                    })
+                }
+            })
+
+        // window.addEventListener('load', setupCamera);
+    </script>
+</body>
+</html>

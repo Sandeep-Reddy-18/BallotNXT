@@ -1,0 +1,1 @@
+pip install flask deepface opencv-python tf-keras

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Voter</title>
+</head>
+<body>
+    <div class="container">
+        <p class="statusMessage"></p>
+        <h1>Add Voter</h1>
+        <input type="text" id="epicIdInput" placeholder='EPIC ID' required>
+        <input type="text" id="nameInput" placeholder='Name' required>
+        <input type="date" id="dateOfBirthInput" required>
+        <input type="text" id="genderInput" placeholder='Gender' required>
+        <input type="tel" id="mobileNumberInput" placeholder='+91 XXXXX XXXXX' required>
+        <input type="text" id="addressInput" placeholder='Address' required>
+        <input type="text" id="biometricInput" placeholder='Biometric' required>
+        <input type="text" id="faceInput" placeholder='Face' required>
+        <button id="submitButton"></button>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/add_voter.js') }}"></script>
+</body>
+</html>

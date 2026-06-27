@@ -1,0 +1,1 @@
+#routes folder ni python package la represent cheyyadam kosam, this __init__.py file

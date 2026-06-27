@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Face</title>
+    <script src="{{ url_for('static', filename='css/add_face.css') }}"></script>
+</head>
+<body>
+    <video id="video" autoplay></video>
+    <canvas id="canvas" width="320" height="240" style="display: none;"></canvas>
+    <input type="text" id="userId" placeholder="Enter your ID" />
+    <p id="statusMessage"></p>
+
+    <button onclick="startMultiCapture()">Start Registering</button>
+
+
+    <script src="{{ url_for('static', filename='js/add_face.js') }}"></script>
+</body>
+</html>

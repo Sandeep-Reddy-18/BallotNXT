@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BallotNXT Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_dashboard.css') }}">
+    <link rel="shortcut icon" href="../static/icons/favicon.ico" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo"><img src="{{ url_for('static', filename='images/logo-black.png') }}" alt="Logo"></div>
+                <button class="sidebar-toggle" id="sidebar-toggle"><i class="fa-solid fa-chevron-left"></i></button>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-pill"></div>
+                <p class="menu-title">Main Menu</p>
+                <ul>
+                    <li class="active" data-section="dashboard"><a href="#"><i class="fa-solid fa-table-columns"></i> <span>Dashboard</span></a></li>
+                    <li data-section="polling-officer" class="has-submenu">
+                        <a href="#"><i class="fa-solid fa-list-check"></i> <span>Polling Officer</span></a>
+                        <ul class="submenu">
+                            <li id="add-polling-officer-btn"><a href="#"><i class="fa-solid fa-plus"></i> <span>Add Officer</span></a></li>
+                        </ul>
+                    </li>
+                    <li data-section="blo" class="has-submenu">
+                        <a href="#"><i class="fa-solid fa-note-sticky"></i> <span>BLO's</span></a>
+                         <ul class="submenu">
+                            <li id="add-blo-btn"><a href="#"><i class="fa-solid fa-plus"></i> <span>Add BLO</span></a></li>
+                        </ul>
+                    </li>
+                    <li data-section="voter" class="has-submenu">
+                        <a href="#"><i class="fa-solid fa-users"></i> <span>Voters</span></a>
+                         <ul class="submenu">
+                            <li id="add-voter-btn"><a href="#"><i class="fa-solid fa-plus"></i> <span>Add Voter</span></a></li>
+                        </ul>
+                    </li>
+                    <li data-section="export"><a href="#"><i class="fa-solid fa-file-csv"></i> <span>Export Data</span></a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <ul><li><a href="#"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Logout</span></a></li></ul>
+                <div class="user-profile">
+                    <img src="https://pathwayactivities.co.uk/wp-content/uploads/2016/04/Profile_avatar_placeholder_large-circle.png" alt="User Avatar">
+                    <div class="user-info">
+                        <span class="user-name" id="usernameee">Admin</span>
+                    </div>
+                    <!-- <i class="fa-solid fa-chevron-up"></i> -->
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <section id="dashboard-section" class="content-section active">
+                <header class="main-header">
+                    <div class="header-title"><h1>Dashboard</h1></div>
+                </header>
+            
+                <div class="dashboard-layout">
+                    
+                    <h2 class="section-title">Voters</h2>
+                    <div class="voters-grid">
+                        
+                        <div class="card stat-card-small">
+                            <p>Registered</p>
+                            <h3 id="registered_count">N/A</h3>
+                        </div>
+                        <div class="card stat-card-small">
+                            <p>Unregistered</p>
+                            <h3 id="unregistered_count">N/A</h3>
+                        </div>
+                        <div class="card stat-card-small stat-voted">
+                            <p>Voted</p>
+                            <h3 id="voted_count">N/A</h3>
+                        </div>
+                        <div class="card stat-card-small stat-unvoted">
+                            <p>Unvoted</p>
+                            <h3 id="not_voted_count">N/A</h3>
+                        </div>
+                        <div class="card stat-card-small">
+                            <p>Verified</p>
+                            <h3 id="verified_count">N/A</h3>
+                        </div>
+                        <div class="card stat-card-small">
+                            <p>Unverified</p>
+                            <h3 id="unverified_count">N/A</h3>
+                        </div>
+            
+                        <div class="card stat-card-large" id="stats-card">
+                            <i class="fa-solid fa-signal"></i>
+                            <h4>Overall Stats</h4>
+                            <p>Comprehensive analytics</p>
+                        </div>
+            
+                        <div class="card stat-card-medium">
+                            <p>Senior Citizens</p>
+                            <h3 id="senior_citizen_count">N/A</h3>
+                        </div>
+                        <div class="card stat-card-medium">
+                            <p>Young Voters</p>
+                            <h3 id="young_voter_count">N/A</h3>
+                        </div>
+                        <div class="card stat-card-medium">
+                            <p>Total Voters</p>
+                            <h3 id="total_voter_count">N/A</h3>
+                        </div>
+                        
+                        <div class="card chart-card">
+                            <h4>Gender Demographics</h4>
+                            <div class="chart-container">
+                                <canvas id="gender-pie-chart"></canvas>
+                            </div>
+                        </div>
+            
+                        <div class="card notification-panel">
+                            <h4><i class="fa-solid fa-bell"></i> Notification Panel</h4>
+                            <ul>
+                                <li>No new notifications.</li>
+                            </ul>
+                        </div>
+                    </div>
+            
+                    <h2 class="section-title">Employees</h2>
+                    <div class="employees-grid">
+                        <div class="card stat-card-medium">
+                            <p>Polling Officers</p>
+                            <h3 id="polling_officer_count">N/A</h3>
+                        </div>
+                        <div class="card stat-card-medium">
+                            <p>Booth Officers</p>
+                            <h3 id="blo_count">N/A</h3>
+                        </div>
+                         <div class="card stat-card-medium">
+                            <p>Admins</p>
+                            <h3 id="admin_count">N/A</h3>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="polling-officer-section" class="content-section">
+                <header class="main-header">
+                    <div class="header-title"><h1>Polling Officers</h1></div>
+                    <button id="header-add-po-btn" class="btn-primary"><i class="fa-solid fa-plus"></i> Add Officer</button>
+                </header>
+                <div class="table-container card"></div>
+            </section>
+            
+            <section id="blo-section" class="content-section">
+                <header class="main-header">
+                    <div class="header-title"><h1>Booth Level Officers (BLOs)</h1></div>
+                    <button id="header-add-blo-btn" class="btn-primary"><i class="fa-solid fa-plus"></i> Add BLO</button>
+                </header>
+                <div class="table-container card"></div>
+            </section>
+
+            <section id="voter-section" class="content-section">
+                <header class="main-header">
+                    <div class="header-title"><h1>Voters</h1></div>
+                    <button id="header-add-voter-btn" class="btn-primary"><i class="fa-solid fa-plus"></i> Add Voter</button>
+                </header>
+                <div class="table-container card"></div>
+            </section>
+
+            <section id="export-section" class="content-section">
+                <header class="main-header">
+                    <div class="header-title"><h1>Export Data</h1></div>
+                </header>
+                <div class="card export-card">
+                    <h3>Export Records to CSV</h3>
+                    <p>Select the type of data you want to export. All records except biometric and face data will be included.</p>
+                    <div class="export-controls">
+                        <select id="export-select">
+                            <option value="polling-officer">Polling Officers</option>
+                            <option value="blo">BLOs</option>
+                            <option value="voter">Voters</option>
+                        </select>
+                        <button id="export-btn" class="btn-primary"><i class="fa-solid fa-download"></i> Export CSV</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="filtered-voters-section" class="content-section">
+                <header class="main-header">
+                    <div class="header-title"><h1 id="filtered-voters-title">Voter Details</h1></div>
+                    <button id="back-to-dashboard-btn" class="btn-primary"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</button>
+                </header>
+                <div class="table-container card">
+                    </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="user-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="modal-close"><i class="fa-solid fa-times"></i></button>
+            <h2 id="modal-title">Add New User</h2>
+            <form id="user-form">
+                <input type="hidden" id="form-mode" name="mode">
+                <input type="hidden" id="original-id" name="original_id">
+
+                <div class="form-group" id="eci-id-group" style="display: none;">
+                    <label for="user-eci-id">ECI ID</label>
+                    <input type="text" id="user-eci-id">
+                </div>
+
+                <div class="form-group" id="epic-id-group">
+                    <label for="user-epic-id">EPIC ID</label>
+                    <input type="text" id="user-epic-id" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="user-name">Full Name</label>
+                    <input type="text" id="user-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="user-email">Email Address</label>
+                    <input type="email" id="user-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="user-mobile">Phone Number</label>
+                    <input type="tel" id="user-mobile" required>
+                </div>
+                <div class="form-group">
+                    <label for="user-dob">Date of Birth</label>
+                    <input type="date" id="user-dob" required>
+                </div>
+                <div class="form-group">
+                    <label for="user-gender">Gender</label>
+                    <select id="user-gender" required>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Others">Others</option>
+                    </select>
+                </div>
+                <div class="form-group" id="address-group">
+                    <label for="user-address">Address</label>
+                    <textarea id="user-address" rows="3"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Save Changes</button>
+                </div>
+                </form>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="{{ url_for('static', filename='js/admin_dashboard.js') }}" defer></script>
+</body>
+</html>

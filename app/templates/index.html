@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BallotNXT</title>
+    <link rel="shortcut icon" href="{{ url_for('static', filename='icons/favicon.ico') }}" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+</head>
+<body>
+    <div class="section-wrapper" id="hero-section">
+        <div class="glass-container"> 
+            <header>
+                <div class="logo">
+                    <img src="../static/images/logo-white.png" alt="logo">
+                </div>
+                <nav>
+                    <a href="#hero-section" class="active">Home</a>
+                    <a href="#features-section">Features</a>
+                    <a href="#how-it-works">How it Works</a>
+                    <a href="#faq">FAQ's</a>
+                </nav>
+            </header>
+            <section class="main-content">
+                <div class="text-content">
+                    <div class="subtitle">A new era of secure and transparent elections.</div>
+                    <h1>The Future<br>of Voting</h1>
+                    <p>
+                        BallotNXT provides a robust, end-to-end digital voting platform for governments, corporations, and organizations. We leverage cutting-edge technology to ensure every election is secure, accessible, and fully auditable, building trust in the voting process.
+                    </p>
+                    <div class="action-buttons">
+                        <a href="{{ url_for('main_bp.login_page') }}" class="btn btn-primary">Get Started</a>
+                    </div>
+                </div>
+                <!-- <img src="./assets/padlock-svgrepo-com.svg" class="float" alt=""> -->
+                <div class="illustration">
+                    <div class="iso-grid">
+                        <div class="stack">
+                            <div class="layer"></div>
+                            <div class="layer"></div>
+                            <div class="layer"></div>
+                            <div class="layer"></div>
+                        </div>
+                        <div class="stack">
+                            <div class="layer"></div>
+                            <div class="layer"></div>
+                            <div class="layer"></div>
+                            <div class="layer"></div>
+                        </div>
+                        <div class="stack">
+                            <div class="layer"></div>
+                            <div class="layer"></div>
+                            <div class="layer"></div>
+                            <div class="layer"></div>
+                        </div>
+                        <div class="stack">
+                            <div class="layer"></div>
+                            <div class="layer"></div>
+                            <div class="layer"></div>
+                            <div class="layer"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+    <div class="section-wrapper" id="features-section">
+        <div class="glass-container">
+            <section id="features">
+                <h2 class="section-title">Core Features</h2>
+                <div class="feature-row">
+                    <div class="feature-image">
+                        <img src="https://riskandinsurance.com/wp-content/uploads/2020/07/Biometric-700-by-525.jpg" alt="">
+                    </div>
+                    <div class="feature-text">
+                        <h3>Immutable Security</h3>
+                        <p>Each vote is verified through advanced face and fingerprint recognition, ensuring one person, one vote. This biometric link makes our results instantly available and fully auditable, providing unparalleled trust and confidence in the outcome.</p>
+                    </div>
+                </div>
+                <div class="feature-row">
+                    <div class="feature-image">
+                        <img src="https://www.guardey.com/wp-content/uploads/2022/09/Working-from-home-2.svg" alt="">
+                    </div>
+                    <div class="feature-text">
+                        <h3>Accessible & Inclusive</h3>
+                        <p>Experience a modern and intuitive platform, built for a seamless experience on all your devices.</p>
+                    </div>
+                </div>
+                <div class="feature-row">
+                    <div class="feature-image">
+                        <img src="https://media.thoughtspot.com/35707/1663729189-interactive-data-visualization-benefits-examples_seo-hub.jpeg" alt="">
+                    </div>
+                    <div class="feature-text">
+                        <h3>Instant, Auditable Results</h3>
+                        <p>Leveraging face and fingerprint ID, we eliminate fraud at the source. This means you get accurate, real-time results the moment polls close, all backed by a fully auditable biometric trail.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+    <div class="section-wrapper" id="how-it-works-section">
+        <div class="glass-container">
+            <section id="how-it-works">
+                <h2 class="section-title">Simple Steps to Secure Voting</h2>
+                <div class="flowchart-wrapper">
+                    <div class="flowchart-step">
+                        <div class="step-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l-3-3m0 0l-3 3m3-3V9" /></svg>
+                        </div>
+                        <h4 class="step-title">1. Register</h4>
+                        <p class="step-description">Quick and easy signup to join the election.</p>
+                    </div>
+                    <div class="flowchart-step">
+                        <div class="step-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M7.864 4.243A7.5 7.5 0 0119.5 12c0 2.052-.833 3.92-2.186 5.297M1.5 12a10.5 10.5 0 0118-5.297m0 0V3m0 2.297l-5.704 5.703a.75.75 0 01-1.06 0l-1.99-1.99a.75.75 0 00-1.06 0l-5.703 5.703" /></svg>
+                        </div>
+                        <h4 class="step-title">2. Verify Identity</h4>
+                        <p class="step-description">Secure your identity with face and fingerprint biometrics.</p>
+                    </div>
+                    <div class="flowchart-step">
+                        <div class="step-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        </div>
+                        <h4 class="step-title">3. Cast Your Vote</h4>
+                        <p class="step-description">A simple, intuitive interface to make your choice.</p>
+                    </div>
+                    <div class="flowchart-step">
+                        <div class="step-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" /></svg>
+                        </div>
+                        <h4 class="step-title">4. View Results</h4>
+                        <p class="step-description">See the transparent, instant election outcome.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+    <div class="section-wrapper" id="faq-section">    <div class="glass-container">
+        <section id="faq">
+            <h2 class="section-title">Frequently Asked Questions</h2>
+            <div class="faq-item">
+                <h3>1. What is BallotNXT?</h3>
+                <p>BallotNXT is a secure, fingerprint and face recognition based digital login platform designed for identity verification and authentication in sensitive systems like voting.</p>
+            </div>
+            <div class="faq-item">
+                <h3>2. How does fingerprint authentication work in BallotNXT?</h3>
+                <p>BallotNXT uses advanced biometric fingerprint recognition through the SecuGen SDK. Your fingerprint is scanned locally via the VeriPoll desktop app and securely validated without storing any raw fingerprint images.</p>
+            </div>
+            <div class="faq-item">
+                <h3>3. Do I need any software to use BallotNXT?</h3>
+                <p>Yes. You need to install the VeriPoll Client Application, which enables fingerprint capture on your system.</p>
+            </div>
+            <div class="faq-item">
+                <h3>4. Is my fingerprint data stored anywhere?</h3>
+                <p>No. BallotNXT does not store your raw fingerprint images. Only encrypted fingerprint templates are used and compared temporarily for authentication, ensuring your biometric privacy.</p>
+            </div>
+            <div class="faq-item">
+                <h3>5. Which devices are supported?</h3>
+                <p>Currently, BallotNXT supports desktop/laptop systems with Windows OS and SecuGen fingerprint readers. Future support for Linux and macOS is under development.</p>
+            </div>
+            <div class="faq-item">
+                <h3>6. How do I install the BallotNXT client app?</h3>
+                <p>After clicking the "Launch VeriPoll" button, your browser will prompt to open the VeriPoll client via a custom protocol. First-time users must download the installer provided on the landing page and follow the setup instructions.</p>
+            </div>
+        </section>
+    </div>
+    </div>
+</body>
+</html>
+x
