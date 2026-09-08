@@ -9,7 +9,7 @@ BallotNXT is a biometric-enabled election management platform that combines a we
 • Custom Windows URI protocol integration (ballotnxt://) \
 • Role-Based Access Control (RBAC) \
 • Real-time WebSocket monitoring \
-• JWT Authentication
+• JWT Authentication.
 
 ## 🌟 Features
 
